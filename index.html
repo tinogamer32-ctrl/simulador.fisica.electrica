@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroLab Pro — Simulador de Ley de Ohm y Leyes de Kirchhoff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #161f33;
+      --bg-elevated: #1e293b;
+      --border: #283548;
+      --border-active: #38bdf8;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    nav.tabs {
+      display: flex;
+      background: var(--bg-app);
+      padding: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 0.25rem;
+    }
+
+    nav.tabs button {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.5rem 1.1rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    nav.tabs button:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    nav.tabs button.active {
+      background: var(--bg-elevated);
+      color: var(--accent-cyan);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Cards */
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-cyan { background: rgba(56, 189, 248, 0.14); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.14); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-amber { background: rgba(245, 158, 11, 0.14); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .formula-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .formula-box span strong {
+      color: var(--accent-cyan);
+    }
+
+    /* Simulator Layout */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr 310px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      background: var(--bg-app);
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-app);
+      border-radius: 5px;
+      outline: none;
+      border: 1px solid var(--border);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    .circuit-selector {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+
+    .circuit-btn {
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.7rem 0.9rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .circuit-btn:hover {
+      border-color: #475569;
+    }
+
+    .circuit-btn.active {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: var(--accent-cyan);
+    }
+
+    .circuit-btn strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--accent-cyan);
+    }
+
+    .circuit-btn small {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+    }
+
+    /* Canvas Stage */
+    .canvas-wrapper {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-toolbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.42rem 0.8rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+      color: #fff;
+    }
+
+    canvas#circuitCanvas {
+      width: 100%;
+      height: 500px;
+      display: block;
+    }
+
+    /* Telemetry Readouts */
+    .meter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .meter-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .meter-box label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .meter-box .reading {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-emerald);
+    }
+
+    .meter-box .reading.amber { color: var(--accent-amber); }
+    .meter-box .reading.cyan { color: var(--accent-cyan); }
+    .meter-box .reading.rose { color: var(--accent-rose); }
+
+    .equations-live {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .eq-line {
+      padding-bottom: 0.35rem;
+      border-bottom: 1px dashed #1e293b;
+    }
+    .eq-line:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* Examples Step-by-Step */
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+    }
+
+    .step-list li {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+    }
+
+    .step-list li strong {
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .mono-inline {
+      font-family: var(--font-mono);
+      background: rgba(255,255,255,0.06);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .toggle-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-pill button.active {
+      background: var(--accent-cyan);
+      color: #060911;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">Ω/K</div>
+      <div>
+        <h1>ElectroLab Pro</h1>
+        <span>Física Eléctrica · Ley de Ohm y Leyes de Kirchhoff</span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="active" data-tab="simulador">⚡ Simulador Interactivo</button>
+      <button data-tab="teoria">📘 Teoría y Fundamentos</button>
+      <button data-tab="ejemplos">🧮 Ejemplos Paso a Paso</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: SIMULADOR INTERACTIVO                          -->
+    <!-- ========================================================= -->
+    <section id="simulador" class="view-section active">
+      <div class="sim-layout">
+        <!-- Panel Izquierdo: Topología y Controles -->
+        <aside class="card">
+          <div class="card-title">
+            <h3>1. Topología del Circuito</h3>
+            <span class="badge badge-cyan">DC</span>
+          </div>
+
+          <div class="circuit-selector" id="circuitSelector">
+            <button class="circuit-btn active" data-circuit="ohm">
+              <strong>Circuito A: Ley de Ohm</strong>
+              <small>Fuente DC ajustable + Carga resistiva + Potencia</small>
+            </button>
+            <button class="circuit-btn" data-circuit="series_parallel">
+              <strong>Circuito B: Serie y Paralelo</strong>
+              <small>3 resistores conmutables · Verificación LCK / LVK</small>
+            </button>
+            <button class="circuit-btn" data-circuit="kirchhoff">
+              <strong>Circuito C: Red de 2 Mallas (Kirchhoff)</strong>
+              <small>3 fuentes (V1, V2, V3) y 5 resistores (R1–R5)</small>
+            </button>
+          </div>
+
+          <div class="card-title" style="margin-top: 0.4rem;">
+            <h3>2. Parámetros del Circuito</h3>
+          </div>
+
+          <div id="controlsContainer" style="display:flex; flex-direction:column; gap:0.65rem;"></div>
+        </aside>
+
+        <!-- Panel Central: Lienzo de Simulación -->
+        <div class="canvas-wrapper">
+          <div class="canvas-toolbar">
+            <div class="toolbar-actions">
+              <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Flujo:</span>
+              <div class="toggle-pill" id="flowModeToggle">
+                <button class="active" data-flow="conventional">Convencional (+ → −)</button>
+                <button data-flow="electron">Electrones (− → +)</button>
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <button class="btn" id="btnPause">⏸ Pausar</button>
+              <button class="btn" id="btnReset">↺ Restablecer</button>
+            </div>
+          </div>
+
+          <canvas id="circuitCanvas"></canvas>
+        </div>
+
+        <!-- Panel Derecho: Instrumentación y Leyes en Vivo -->
+        <aside class="card">
+          <div class="card-title">
+            <h3>3. Instrumentación en Vivo</h3>
+            <span class="badge badge-emerald">TIEMPO REAL</span>
+          </div>
+
+          <div class="meter-grid" id="metersContainer"></div>
+
+          <div class="card-title" style="margin-top: 0.3rem;">
+            <h3>Balance de Kirchhoff / Ohm</h3>
+          </div>
+
+          <div class="equations-live" id="equationsContainer"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: TEORÍA INTERACTIVA                             -->
+    <!-- ========================================================= -->
+    <section id="teoria" class="view-section">
+      <div class="section-header">
+        <h2>Fundamentos de Análisis de Circuitos DC</h2>
+        <p>Principios físicos de conservación de carga y energía aplicados a redes eléctricas resistivas.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Tarjeta Ley de Ohm -->
+        <article class="card">
+          <div class="card-title">
+            <h3>Ley de Ohm y Potencia</h3>
+            <span class="badge badge-cyan">Georg Ohm · 1827</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            En un conductor óhmico a temperatura constante, la intensidad de corriente eléctrica (<span class="mono-inline">I</span>) es directamente proporcional a la diferencia de potencial (<span class="mono-inline">V</span>) e inversamente proporcional a la resistencia (<span class="mono-inline">R</span>).
+          </p>
+
+          <div class="formula-box">
+            <span><strong>V</strong> = I · R</span>
+            <span><strong>I</strong> = V / R</span>
+            <span><strong>P</strong> = V · I = I²·R</span>
+          </div>
+
+          <!-- Mini laboratorio gráfico de curva I-V -->
+          <div style="background:var(--bg-app); border:1px solid var(--border); border-radius:10px; padding:0.85rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.4rem;">
+              <span>Curva característica I(V) para R:</span>
+              <strong id="theoryRLabel" style="color:var(--accent-cyan); font-family:var(--font-mono);">10 Ω</strong>
+            </div>
+            <input type="range" id="theoryRSlider" min="2" max="50" value="10" />
+            <svg id="ivCurveSvg" viewBox="0 0 280 140" style="width:100%; height:135px; margin-top:0.5rem;">
+              <line x1="35" y1="115" x2="265" y2="115" stroke="#475569" stroke-width="1.5"/>
+              <line x1="35" y1="15" x2="35" y2="115" stroke="#475569" stroke-width="1.5"/>
+              <text x="245" y="130" fill="#94a3b8" font-size="10" font-family="monospace">V (V)</text>
+              <text x="8" y="22" fill="#94a3b8" font-size="10" font-family="monospace">I (A)</text>
+              <line id="ivLine" x1="35" y1="115" x2="255" y2="25" stroke="#38bdf8" stroke-width="2.5"/>
+              <text id="ivSlopeText" x="120" y="45" fill="#10b981" font-size="11" font-family="monospace">Pendiente = 1/R = 0.10 S</text>
+            </svg>
+          </div>
+        </article>
+
+        <!-- Tarjeta 1ra Ley de Kirchhoff (LCK) -->
+        <article class="card">
+          <div class="card-title">
+            <h3>1ª Ley de Kirchhoff (Nodos · LCK)</h3>
+            <span class="badge badge-emerald">Conservación de Carga</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            La suma algebraica de todas las corrientes que entran y salen de cualquier nodo (unión de tres o más conductores) es exactamente igual a cero. La carga eléctrica no se acumula en los nodos.
+          </p>
+
+          <div class="formula-box" style="border-left-color: var(--accent-emerald);">
+            <span><strong>∑ I<sub>entran</sub> = ∑ I<sub>salen</sub></strong></span>
+            <span><strong>∑ I<sub>nodo</sub> = 0</strong></span>
+          </div>
+
+          <svg viewBox="0 0 300 145" style="background:var(--bg-app); border:1px solid var(--border); border-radius:10px; width:100%; height:145px;">
+            <line x1="30" y1="72" x2="150" y2="72" stroke="#38bdf8" stroke-width="3"/>
+            <line x1="150" y1="72" x2="265" y2="30" stroke="#10b981" stroke-width="3"/>
+            <line x1="150" y1="72" x2="265" y2="115" stroke="#f59e0b" stroke-width="3"/>
+            <polygon points="105,66 118,72 105,78" fill="#38bdf8"/>
+            <polygon points="215,42 228,43 220,54" fill="#10b981"/>
+            <polygon points="220,90 228,101 215,102" fill="#f59e0b"/>
+            <circle cx="150" cy="72" r="7" fill="#f1f5f9" stroke="#090d16" stroke-width="2"/>
+            <text x="135" y="55" fill="#f1f5f9" font-size="11" font-family="monospace" font-weight="bold">Nodo A</text>
+            <text x="42" y="60" fill="#38bdf8" font-size="11" font-family="monospace">I₁ = 5 A (entra)</text>
+            <text x="195" y="22" fill="#10b981" font-size="11" font-family="monospace">I₂ = 3 A</text>
+            <text x="195" y="132" fill="#f59e0b" font-size="11" font-family="monospace">I₃ = 2 A</text>
+          </svg>
+        </article>
+
+        <!-- Tarjeta 2da Ley de Kirchhoff (LVK) -->
+        <article class="card">
+          <div class="card-title">
+            <h3>2ª Ley de Kirchhoff (Mallas · LVK)</h3>
+            <span class="badge badge-amber">Conservación de Energía</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            En toda trayectoria cerrada o malla, la suma algebraica de las fuerzas electromotrices (fuentes) es igual a la suma de las caídas de potencial (<span class="mono-inline">I·R</span>) en los elementos pasivos.
+          </p>
+
+          <div class="formula-box" style="border-left-color: var(--accent-amber);">
+            <span><strong>∑ V<sub>fuentes</sub> − ∑ I·R = 0</strong></span>
+            <span><strong>∑ ΔV<sub>malla</sub> = 0</strong></span>
+          </div>
+
+          <div style="background:var(--bg-app); border:1px solid var(--border); border-radius:10px; padding:0.85rem; font-size:0.84rem;">
+            <strong style="color:var(--accent-amber); display:block; margin-bottom:0.35rem;">Convención de Signos al recorrer una malla:</strong>
+            <ul style="padding-left:1.1rem; color:#cbd5e1; display:flex; flex-direction:column; gap:0.25rem;">
+              <li><strong>Fuente (− a +):</strong> Subida de potencial (<span class="mono-inline">+V</span>).</li>
+              <li><strong>Fuente (+ a −):</strong> Caída de potencial (<span class="mono-inline">−V</span>).</li>
+              <li><strong>Resistor (a favor de I):</strong> Caída de potencial (<span class="mono-inline">−I·R</span>).</li>
+              <li><strong>Resistor (en contra de I):</strong> Subida de potencial (<span class="mono-inline">+I·R</span>).</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 3: EJEMPLOS RESUELTOS PASO A PASO                  -->
+    <!-- ========================================================= -->
+    <section id="ejemplos" class="view-section">
+      <div class="section-header">
+        <h2>Ejemplos Resueltos e Integrados al Simulador</h2>
+        <p>Analiza el desarrollo matemático paso a paso y presiona el botón para observar el circuito funcionando en tiempo real.</p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Ejemplo 1 -->
+        <article class="card">
+          <div class="card-title">
+            <h3>Ejemplo 1: Ley de Ohm y Disipación Térmica</h3>
+            <span class="badge badge-cyan">Nivel Básico</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Una fuente de alimentación de <span class="mono-inline">24 V</span> se conecta a una resistencia de carga de <span class="mono-inline">12 Ω</span>. Determina la corriente del circuito y la potencia disipada.
+          </p>
+          <ul class="step-list">
+            <li><strong>Paso 1 · Aplicar Ley de Ohm:</strong> I = V / R = 24 V / 12 Ω = <b>2.00 A</b></li>
+            <li><strong>Paso 2 · Calcular Potencia (Joule):</strong> P = V · I = 24 V · 2.00 A = <b>48.00 W</b></li>
+          </ul>
+          <button class="btn btn-primary" onclick="loadPreset('ex1')">⚡ Cargar en el Simulador</button>
+        </article>
+
+        <!-- Ejemplo 2 -->
+        <article class="card">
+          <div class="card-title">
+            <h3>Ejemplo 2: Divisor de Tensión en Serie (LVK)</h3>
+            <span class="badge badge-emerald">Serie</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Tres resistores <span class="mono-inline">R₁ = 10 Ω</span>, <span class="mono-inline">R₂ = 20 Ω</span> y <span class="mono-inline">R₃ = 30 Ω</span> están conectados en serie a una batería de <span class="mono-inline">30 V</span>. Calcula la corriente total y cada caída de voltaje.
+          </p>
+          <ul class="step-list">
+            <li><strong>Paso 1 · Resistencia Equivalente:</strong> R<sub>eq</sub> = 10 + 20 + 30 = <b>60 Ω</b></li>
+            <li><strong>Paso 2 · Corriente Única:</strong> I = 30 V / 60 Ω = <b>0.50 A</b></li>
+            <li><strong>Paso 3 · Verificación LVK:</strong> V₁ = 5 V, V₂ = 10 V, V₃ = 15 V → 5 + 10 + 15 = <b>30 V</b></li>
+          </ul>
+          <button class="btn btn-primary" onclick="loadPreset('ex2')">⚡ Cargar en el Simulador</button>
+        </article>
+
+        <!-- Ejemplo 3 -->
+        <article class="card">
+          <div class="card-title">
+            <h3>Ejemplo 3: Divisor de Corriente en Paralelo (LCK)</h3>
+            <span class="badge badge-emerald">Paralelo</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Una fuente de <span class="mono-inline">12 V</span> alimenta en paralelo a <span class="mono-inline">R₁ = 6 Ω</span>, <span class="mono-inline">R₂ = 12 Ω</span> y <span class="mono-inline">R₃ = 4 Ω</span>. Halla las corrientes de rama y la corriente total entregada por la fuente.
+          </p>
+          <ul class="step-list">
+            <li><strong>Paso 1 · Corrientes de rama:</strong> I₁ = 12/6 = <b>2.0 A</b>; I₂ = 12/12 = <b>1.0 A</b>; I₃ = 12/4 = <b>3.0 A</b></li>
+            <li><strong>Paso 2 · Ley de Nodos (LCK):</strong> I<sub>total</sub> = I₁ + I₂ + I₃ = 2 + 1 + 3 = <b>6.0 A</b> (R<sub>eq</sub> = 2 Ω)</li>
+          </ul>
+          <button class="btn btn-primary" onclick="loadPreset('ex3')">⚡ Cargar en el Simulador</button>
+        </article>
+
+        <!-- Ejemplo 4 -->
+        <article class="card">
+          <div class="card-title">
+            <h3>Ejemplo 4: Red de Dos Mallas con 3 Fuentes (Kirchhoff)</h3>
+            <span class="badge badge-amber">Avanzado · Mallas</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">
+            Resuelve una red de dos mallas con <span class="mono-inline">V₁ = 16 V</span>, <span class="mono-inline">V₂ = 6 V</span> (rama central), <span class="mono-inline">V₃ = 10 V</span>, y resistencias <span class="mono-inline">R₁ = 4 Ω</span>, <span class="mono-inline">R₂ = 2 Ω</span>, <span class="mono-inline">R₃ = 6 Ω</span> (central), <span class="mono-inline">R₄ = 3 Ω</span>, <span class="mono-inline">R₅ = 5 Ω</span>.
+          </p>
+          <ul class="step-list">
+            <li><strong>Malla 1 (horaria I₁):</strong> (R₁ + R₂ + R₃)·I₁ − R₃·I₂ = V₁ − V₂ → <b>12·I₁ − 6·I₂ = 10</b></li>
+            <li><strong>Malla 2 (horaria I₂):</strong> −R₃·I₁ + (R₃ + R₄ + R₅)·I₂ = V₂ − V₃ → <b>−6·I₁ + 14·I₂ = −4</b></li>
+            <li><strong>Solución del Sistema:</strong> I₁ ≈ <b>0.879 A</b>, I₂ ≈ <b>0.091 A</b>, I<sub>central</sub> = I₁ − I₂ ≈ <b>0.788 A</b></li>
+          </ul>
+          <button class="btn btn-primary" onclick="loadPreset('ex4')">⚡ Cargar en el Simulador</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    const defaultState = {
+      circuit: 'ohm',
+      flowMode: 'conventional', // 'conventional' | 'electron'
+      paused: false,
+      phase: 0,
+      ohm: { V: 24, R: 12 },
+      sp: { mode: 'series', V: 30, R1: 10, R2: 20, R3: 30 },
+      kirchhoff: { V1: 16, V2: 6, V3: 10, R1: 4, R2: 2, R3: 6, R4: 3, R5: 5 }
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+
+    // =========================================================================
+    // NAVEGACIÓN POR PESTAÑAS
+    // =========================================================================
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'simulador') resizeCanvas();
+      });
+    });
+
+    // Teoría: Curva I-V interactiva
+    const theoryRSlider = document.getElementById('theoryRSlider');
+    theoryRSlider.addEventListener('input', () => {
+      const r = Number(theoryRSlider.value);
+      document.getElementById('theoryRLabel').textContent = `${r} Ω`;
+      // Vmax = 50V -> Imax = 50/r (escala máxima 25A en gráfico)
+      const iAt50V = 50 / r;
+      const clampedY = Math.max(18, 115 - (iAt50V / 25) * 95);
+      const xEnd = iAt50V > 25 ? 35 + (25 / iAt50V) * 220 : 255;
+      document.getElementById('ivLine').setAttribute('x2', xEnd.toFixed(1));
+      document.getElementById('ivLine').setAttribute('y2', clampedY.toFixed(1));
+      document.getElementById('ivSlopeText').textContent = `Pendiente = 1/R = ${(1 / r).toFixed(3)} S`;
+    });
+
+    // =========================================================================
+    // SELECCIÓN DE CIRCUITO Y CONTROLES DINÁMICOS
+    // =========================================================================
+    document.querySelectorAll('#circuitSelector .circuit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#circuitSelector .circuit-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.circuit = btn.dataset.circuit;
+        renderControls();
+        updatePhysicsAndUI();
+      });
+    });
+
+    document.querySelectorAll('#flowModeToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#flowModeToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.flowMode = btn.dataset.flow;
+      });
+    });
+
+    document.getElementById('btnPause').addEventListener('click', (e) => {
+      state.paused = !state.paused;
+      e.target.textContent = state.paused ? '▶ Reanudar' : '⏸ Pausar';
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      const currentCircuit = state.circuit;
+      state = JSON.parse(JSON.stringify(defaultState));
+      state.circuit = currentCircuit;
+      renderControls();
+      updatePhysicsAndUI();
+    });
+
+    function createSliderControl(label, unit, min, max, step, value, onChange) {
+      const wrap = document.createElement('div');
+      wrap.className = 'control-group';
+
+      const top = document.createElement('div');
+      top.className = 'control-label';
+      const spanName = document.createElement('span');
+      spanName.textContent = label;
+      const spanVal = document.createElement('span');
+      spanVal.className = 'control-val';
+      spanVal.textContent = `${value} ${unit}`;
+      top.append(spanName, spanVal);
+
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = min;
+      input.max = max;
+      input.step = step;
+      input.value = value;
+      input.addEventListener('input', () => {
+        const val = Number(input.value);
+        spanVal.textContent = `${val} ${unit}`;
+        onChange(val);
+        updatePhysicsAndUI();
+      });
+
+      wrap.append(top, input);
+      return wrap;
+    }
+
+    function renderControls() {
+      const container = document.getElementById('controlsContainer');
+      container.innerHTML = '';
+
+      if (state.circuit === 'ohm') {
+        container.append(
+          createSliderControl('Voltaje Fuente (V)', 'V', 0, 50, 1, state.ohm.V, v => state.ohm.V = v),
+          createSliderControl('Resistencia (R)', 'Ω', 1, 100, 1, state.ohm.R, r => state.ohm.R = r)
+        );
+      } else if (state.circuit === 'series_parallel') {
+        const modeGroup = document.createElement('div');
+        modeGroup.className = 'control-group';
+        modeGroup.innerHTML = `
+          <div class="control-label"><span>Conexión de Resistores</span></div>
+          <div class="toggle-pill" style="width:100%;">
+            <button style="flex:1;" class="${state.sp.mode === 'series' ? 'active' : ''}" id="btnSpSeries">Serie</button>
+            <button style="flex:1;" class="${state.sp.mode === 'parallel' ? 'active' : ''}" id="btnSpParallel">Paralelo</button>
+          </div>
+        `;
+        container.append(modeGroup);
+        modeGroup.querySelector('#btnSpSeries').onclick = () => { state.sp.mode = 'series'; renderControls(); updatePhysicsAndUI(); };
+        modeGroup.querySelector('#btnSpParallel').onclick = () => { state.sp.mode = 'parallel'; renderControls(); updatePhysicsAndUI(); };
+
+        container.append(
+          createSliderControl('Voltaje Fuente (V)', 'V', 0, 60, 1, state.sp.V, v => state.sp.V = v),
+          createSliderControl('Resistor R₁', 'Ω', 2, 100, 1, state.sp.R1, r => state.sp.R1 = r),
+          createSliderControl('Resistor R₂', 'Ω', 2, 100, 1, state.sp.R2, r => state.sp.R2 = r),
+          createSliderControl('Resistor R₃', 'Ω', 2, 100, 1, state.sp.R3, r => state.sp.R3 = r)
+        );
+      } else if (state.circuit === 'kirchhoff') {
+        container.append(
+          createSliderControl('Fuente Izquierda (V₁)', 'V', 0, 40, 1, state.kirchhoff.V1, v => state.kirchhoff.V1 = v),
+          createSliderControl('Fuente Central (V₂)', 'V', 0, 30, 1, state.kirchhoff.V2, v => state.kirchhoff.V2 = v),
+          createSliderControl('Fuente Derecha (V₃)', 'V', 0, 40, 1, state.kirchhoff.V3, v => state.kirchhoff.V3 = v),
+          createSliderControl('Resistor R₁ (Sup. Izq)', 'Ω', 1, 30, 1, state.kirchhoff.R1, r => state.kirchhoff.R1 = r),
+          createSliderControl('Resistor R₂ (Inf. Izq)', 'Ω', 1, 30, 1, state.kirchhoff.R2, r => state.kirchhoff.R2 = r),
+          createSliderControl('Resistor R₃ (Rama Central)', 'Ω', 1, 30, 1, state.kirchhoff.R3, r => state.kirchhoff.R3 = r),
+          createSliderControl('Resistor R₄ (Sup. Der)', 'Ω', 1, 30, 1, state.kirchhoff.R4, r => state.kirchhoff.R4 = r),
+          createSliderControl('Resistor R₅ (Inf. Der)', 'Ω', 1, 30, 1, state.kirchhoff.R5, r => state.kirchhoff.R5 = r)
+        );
+      }
+    }
+
+    // Cargar ejemplos desde la pestaña 3
+    window.loadPreset = function(presetKey) {
+      if (presetKey === 'ex1') {
+        state.circuit = 'ohm';
+        state.ohm = { V: 24, R: 12 };
+      } else if (presetKey === 'ex2') {
+        state.circuit = 'series_parallel';
+        state.sp = { mode: 'series', V: 30, R1: 10, R2: 20, R3: 30 };
+      } else if (presetKey === 'ex3') {
+        state.circuit = 'series_parallel';
+        state.sp = { mode: 'parallel', V: 12, R1: 6, R2: 12, R3: 4 };
+      } else if (presetKey === 'ex4') {
+        state.circuit = 'kirchhoff';
+        state.kirchhoff = { V1: 16, V2: 6, V3: 10, R1: 4, R2: 2, R3: 6, R4: 3, R5: 5 };
+      }
+
+      // Activar pestaña simulador
+      document.querySelector('nav.tabs button[data-tab="simulador"]').click();
+      document.querySelectorAll('#circuitSelector .circuit-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.circuit === state.circuit);
+      });
+      renderControls();
+      updatePhysicsAndUI();
+    };
+
+    // =========================================================================
+    // MOTOR DE CÁLCULO ELÉCTRICO (LEY DE OHM + REGLA DE CRAMER PARA MALLAS)
+    // =========================================================================
+    function solveCircuit() {
+      if (state.circuit === 'ohm') {
+        const { V, R } = state.ohm;
+        const I = V / R;
+        const P = V * I;
+        const G = 1 / R;
+        return { I, V, R, P, G };
+      }
+
+      if (state.circuit === 'series_parallel') {
+        const { mode, V, R1, R2, R3 } = state.sp;
+        if (mode === 'series') {
+          const Req = R1 + R2 + R3;
+          const I = V / Req;
+          const V1 = I * R1, V2 = I * R2, V3 = I * R3;
+          const P = V * I;
+          return { mode, Req, I, I1: I, I2: I, I3: I, V1, V2, V3, P };
+        } else {
+          const Req = 1 / (1 / R1 + 1 / R2 + 1 / R3);
+          const I1 = V / R1, I2 = V / R2, I3 = V / R3;
+          const I = I1 + I2 + I3;
+          const P = V * I;
+          return { mode, Req, I, I1, I2, I3, V1: V, V2: V, V3: V, P };
+        }
+      }
+
+      if (state.circuit === 'kirchhoff') {
+        // Malla 1 (horaria): V1 sube (- a +), V2 baja (+ a -) => (R1+R2+R3)*I1 - R3*I2 = V1 - V2
+        // Malla 2 (horaria): V2 sube (- a +), V3 baja (+ a -) => -R3*I1 + (R3+R4+R5)*I2 = V2 - V3
+        const { V1, V2, V3, R1, R2, R3, R4, R5 } = state.kirchhoff;
+        const a11 = R1 + R2 + R3;
+        const a12 = -R3;
+        const a21 = -R3;
+        const a22 = R3 + R4 + R5;
+        const b1 = V1 - V2;
+        const b2 = V2 - V3;
+
+        const det = a11 * a22 - a12 * a21;
+        const I1 = (b1 * a22 - b2 * a12) / det; // Corriente malla izquierda (horaria)
+        const I2 = (a11 * b2 - a21 * b1) / det; // Corriente malla derecha (horaria)
+        const I3 = I1 - I2; // Corriente rama central hacia abajo
+
+        const Ptotal = Math.abs(V1 * I1) + Math.abs(V2 * I3) + Math.abs(V3 * I2);
+        return { I1, I2, I3, b1, b2, a11, a22, Ptotal };
+      }
+    }
+
+    function updatePhysicsAndUI() {
+      const res = solveCircuit();
+      const meters = document.getElementById('metersContainer');
+      const eqs = document.getElementById('equationsContainer');
+
+      if (state.circuit === 'ohm') {
+        meters.innerHTML = `
+          <div class="meter-box"><label>Corriente (I)</label><div class="reading cyan">${res.I.toFixed(3)} A</div></div>
+          <div class="meter-box"><label>Voltaje (V)</label><div class="reading">${res.V.toFixed(1)} V</div></div>
+          <div class="meter-box"><label>Potencia (P)</label><div class="reading amber">${res.P.toFixed(2)} W</div></div>
+          <div class="meter-box"><label>Conductancia (G)</label><div class="reading">${res.G.toFixed(3)} S</div></div>
+        `;
+        eqs.innerHTML = `
+          <div class="eq-line"><strong>Ley de Ohm:</strong> I = ${res.V}V / ${res.R}Ω = <b>${res.I.toFixed(3)} A</b></div>
+          <div class="eq-line"><strong>Efecto Joule:</strong> P = I²·R = ${(res.I**2).toFixed(3)}·${res.R} = <b>${res.P.toFixed(2)} W</b></div>
+          <div class="eq-line"><strong>Balance LVK:</strong> +${res.V.toFixed(1)}V − ${(res.I * res.R).toFixed(1)}V = <b>0.00 V</b></div>
+        `;
+      } else if (state.circuit === 'series_parallel') {
+        meters.innerHTML = `
+          <div class="meter-box"><label>Corriente Total (I<sub>T</sub>)</label><div class="reading cyan">${res.I.toFixed(3)} A</div></div>
+          <div class="meter-box"><label>Resistencia Eq. (R<sub>eq</sub>)</label><div class="reading">${res.Req.toFixed(2)} Ω</div></div>
+          <div class="meter-box"><label>I₁ / I₂ / I₃</label><div class="reading amber" style="font-size:0.82rem;">${res.I1.toFixed(2)} / ${res.I2.toFixed(2)} / ${res.I3.toFixed(2)} A</div></div>
+          <div class="meter-box"><label>Potencia Total</label><div class="reading">${res.P.toFixed(2)} W</div></div>
+        `;
+
+        if (res.mode === 'series') {
+          eqs.innerHTML = `
+            <div class="eq-line"><strong>R<sub>eq</sub> Serie:</strong> ${state.sp.R1} + ${state.sp.R2} + ${state.sp.R3} = <b>${res.Req.toFixed(2)} Ω</b></div>
+            <div class="eq-line"><strong>Caídas V:</strong> V₁=${res.V1.toFixed(2)}V, V₂=${res.V2.toFixed(2)}V, V₃=${res.V3.toFixed(2)}V</div>
+            <div class="eq-line"><strong>LVK Malla:</strong> ${state.sp.V}V − ${(res.V1 + res.V2 + res.V3).toFixed(2)}V = <b>0.00 V</b></div>
+          `;
+        } else {
+          eqs.innerHTML = `
+            <div class="eq-line"><strong>1/R<sub>eq</sub> Paralelo:</strong> R<sub>eq</sub> = <b>${res.Req.toFixed(2)} Ω</b></div>
+            <div class="eq-line"><strong>LCK Nodo Sup.:</strong> I₁ + I₂ + I₃ = <b>${(res.I1 + res.I2 + res.I3).toFixed(3)} A</b></div>
+            <div class="eq-line"><strong>Diferencia Nodo:</strong> I<sub>T</sub> − ∑I<sub>ramas</sub> = <b>0.000 A</b></div>
+          `;
+        }
+      } else if (state.circuit === 'kirchhoff') {
+        meters.innerHTML = `
+          <div class="meter-box"><label>Corriente Malla 1 (I₁)</label><div class="reading cyan">${res.I1.toFixed(3)} A</div></div>
+          <div class="meter-box"><label>Corriente Malla 2 (I₂)</label><div class="reading cyan">${res.I2.toFixed(3)} A</div></div>
+          <div class="meter-box"><label>Rama Central (I₃)</label><div class="reading amber">${res.I3.toFixed(3)} A</div></div>
+          <div class="meter-box"><label>Potencia Red</label><div class="reading">${res.Ptotal.toFixed(2)} W</div></div>
+        `;
+
+        const lckCheck = res.I1 - res.I2 - res.I3;
+        eqs.innerHTML = `
+          <div class="eq-line"><strong>Malla 1:</strong> ${res.a11}·I₁ − ${state.kirchhoff.R3}·I₂ = ${res.b1}V</div>
+          <div class="eq-line"><strong>Malla 2:</strong> −${state.kirchhoff.R3}·I₁ + ${res.a22}·I₂ = ${res.b2}V</div>
+          <div class="eq-line"><strong>LCK Nodo Central:</strong> I₁ − I₂ − I₃ = <b>${lckCheck.toFixed(4)} A</b></div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // MOTOR DE RENDERIZADO CANVAS 2D (ESQUEMAS + PARTÍCULAS ANIMADAS)
+    // =========================================================================
+    const canvas = document.getElementById('circuitCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = 500 * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Dibujo de cuadrícula técnica de fondo
+    function drawGrid(w, h) {
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+      ctx.lineWidth = 1;
+      const step = 25;
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+    }
+
+    // Dibujo de batería vertical (positivo arriba)
+    function drawBattery(x, y, label, voltage) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(-18, -22, 36, 44);
+
+      // Placa positiva (larga)
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-16, -10); ctx.lineTo(16, -10); ctx.stroke();
+
+      // Placa negativa (corta)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-9, 10); ctx.lineTo(9, 10); ctx.stroke();
+
+      // Signos + y -
+      ctx.font = 'bold 12px monospace';
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillText('+', -26, -6);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('−', -26, 14);
+
+      // Etiqueta
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${label} = ${voltage}V`, -24, 4);
+      ctx.restore();
+    }
+
+    // Dibujo de resistor (horizontal o vertical) con brillo térmico opcional
+    function drawResistor(x, y, vertical, label, ohms, power = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (vertical) ctx.rotate(Math.PI / 2);
+
+      // Limpiar cable debajo
+      ctx.fillStyle = '#060911';
+      ctx.fillRect(-32, -12, 64, 24);
+
+      // Resplandor térmico si hay potencia alta
+      const heat = Math.min(1, power / 80);
+      if (heat > 0.05) {
+        ctx.shadowColor = `rgba(245, 158, 11, ${heat})`;
+        ctx.shadowBlur = 16 * heat;
+      }
+
+      ctx.strokeStyle = heat > 0.4 ? '#fbbf24' : '#f59e0b';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-30, 0);
+      const zig = [-24, -18, -12, -6, 0, 6, 12, 18, 24];
+      zig.forEach((zx, idx) => {
+        const zy = idx % 2 === 0 ? -9 : 9;
+        ctx.lineTo(zx, zy);
+      });
+      ctx.lineTo(30, 0);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Etiqueta sin rotar
+      if (vertical) ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 12px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      if (vertical) {
+        ctx.textAlign = 'left';
+        ctx.fillText(`${label} (${ohms}Ω)`, 16, 4);
+      } else {
+        ctx.fillText(`${label} (${ohms}Ω)`, 0, -16);
+      }
+      ctx.restore();
+    }
+
+    // Dibujo de partículas en movimiento a lo largo de un segmento (x1,y1)->(x2,y2)
+    function drawCurrentFlow(x1, y1, x2, y2, currentAmps, phaseOffset = 0) {
+      if (Math.abs(currentAmps) < 0.005) return;
+
+      // Dirección real según convención o electrones
+      const dirSign = (state.flowMode === 'conventional' ? 1 : -1) * Math.sign(currentAmps);
+      const effectiveSpeed = Math.min(3.5, Math.abs(currentAmps) * 0.45);
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const spacing = 36;
+      const count = Math.max(1, Math.floor(dist / spacing));
+
+      const color = state.flowMode === 'conventional' ? '#38bdf8' : '#10b981';
+      ctx.fillStyle = color;
+
+      for (let i = 0; i < count; i++) {
+        let t = ((i / count) + (state.phase * effectiveSpeed * dirSign * 0.008) + phaseOffset) % 1;
+        if (t < 0) t += 1;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Flecha indicadora de sentido real de corriente en una rama
+    function drawDirectionArrow(x, y, angleRad, currentAmps, label) {
+      const effectiveCurrent = state.flowMode === 'conventional' ? currentAmps : -currentAmps;
+      const finalAngle = effectiveCurrent >= 0 ? angleRad : angleRad + Math.PI;
+      const color = state.flowMode === 'conventional' ? '#38bdf8' : '#10b981';
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(finalAngle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(-6, -5);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-6, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      if (label) {
+        ctx.fillStyle = color;
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y - 11);
+      }
+    }
+
+    function drawWire(x1, y1, x2, y2) {
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function drawNodeDot(x, y, label) {
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (label) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 11px monospace';
+        ctx.fillText(label, x - 6, y - 10);
+      }
+    }
+
+    function renderScene() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = 500;
+      drawGrid(w, h);
+      const res = solveCircuit();
+
+      if (state.circuit === 'ohm') {
+        const cx = w / 2, cy = h / 2;
+        const left = cx - 170, right = cx + 170, top = cy - 110, bottom = cy + 110;
+
+        drawWire(left, top, right, top);
+        drawWire(right, top, right, bottom);
+        drawWire(right, bottom, left, bottom);
+        drawWire(left, bottom, left, top);
+
+        // Flujo horario (convencional)
+        drawCurrentFlow(left, top, right, top, res.I);
+        drawCurrentFlow(right, top, right, bottom, res.I);
+        drawCurrentFlow(right, bottom, left, bottom, res.I);
+        drawCurrentFlow(left, bottom, left, top, res.I);
+
+        drawBattery(left, cy, 'V', state.ohm.V);
+        drawResistor(right, cy, true, 'R', state.ohm.R, res.P);
+        drawDirectionArrow(cx, top, 0, res.I, `I = ${res.I.toFixed(2)} A`);
+
+        // Amperímetro visual en rama superior
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx - 75, top, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('A', cx - 75, top + 4);
+      }
+
+      else if (state.circuit === 'series_parallel') {
+        const cx = w / 2, cy = h / 2;
+        if (state.sp.mode === 'series') {
+          const left = cx - 210, right = cx + 210, top = cy - 110, bottom = cy + 110;
+          drawWire(left, top, right, top);
+          drawWire(right, top, right, bottom);
+          drawWire(right, bottom, left, bottom);
+          drawWire(left, bottom, left, top);
+
+          drawCurrentFlow(left, top, right, top, res.I);
+          drawCurrentFlow(right, top, right, bottom, res.I);
+          drawCurrentFlow(right, bottom, left, bottom, res.I);
+          drawCurrentFlow(left, bottom, left, top, res.I);
+
+          drawBattery(left, cy, 'V', state.sp.V);
+          drawResistor(cx - 75, top, false, 'R₁', state.sp.R1, res.I ** 2 * state.sp.R1);
+          drawResistor(cx + 85, top, false, 'R₂', state.sp.R2, res.I ** 2 * state.sp.R2);
+          drawResistor(right, cy, true, 'R₃', state.sp.R3, res.I ** 2 * state.sp.R3);
+          drawDirectionArrow(cx, bottom, Math.PI, res.I, `I = ${res.I.toFixed(2)} A`);
+        } else {
+          // Topología Paralelo
+          const left = cx - 220, b1 = cx - 40, b2 = cx + 90, b3 = cx + 220;
+          const top = cy - 115, bottom = cy + 115;
+
+          drawWire(left, top, b3, top);
+          drawWire(left, bottom, b3, bottom);
+          drawWire(left, top, left, bottom);
+          drawWire(b1, top, b1, bottom);
+          drawWire(b2, top, b2, bottom);
+          drawWire(b3, top, b3, bottom);
+
+          drawCurrentFlow(left, bottom, left, top, res.I);
+          drawCurrentFlow(left, top, b1, top, res.I);
+          drawCurrentFlow(b1, top, b2, top, res.I2 + res.I3);
+          drawCurrentFlow(b2, top, b3, top, res.I3);
+
+          drawCurrentFlow(b1, top, b1, bottom, res.I1);
+          drawCurrentFlow(b2, top, b2, bottom, res.I2);
+          drawCurrentFlow(b3, top, b3, bottom, res.I3);
+
+          drawCurrentFlow(b3, bottom, b2, bottom, res.I3);
+          drawCurrentFlow(b2, bottom, b1, bottom, res.I2 + res.I3);
+          drawCurrentFlow(b1, bottom, left, bottom, res.I);
+
+          drawBattery(left, cy, 'V', state.sp.V);
+          drawResistor(b1, cy, true, 'R₁', state.sp.R1, res.I1 ** 2 * state.sp.R1);
+          drawResistor(b2, cy, true, 'R₂', state.sp.R2, res.I2 ** 2 * state.sp.R2);
+          drawResistor(b3, cy, true, 'R₃', state.sp.R3, res.I3 ** 2 * state.sp.R3);
+
+          drawNodeDot(b1, top, 'N₁');
+          drawNodeDot(b2, top, 'N₂');
+          drawDirectionArrow(b1, top + 34, Math.PI / 2, res.I1, `${res.I1.toFixed(2)}A`);
+          drawDirectionArrow(b2, top + 34, Math.PI / 2, res.I2, `${res.I2.toFixed(2)}A`);
+          drawDirectionArrow(b3, top + 34, Math.PI / 2, res.I3, `${res.I3.toFixed(2)}A`);
+        }
+      }
+
+      else if (state.circuit === 'kirchhoff') {
+        const cx = w / 2, cy = h / 2;
+        const left = cx - 230, mid = cx, right = cx + 230;
+        const top = cy - 125, bottom = cy + 125;
+
+        // Malla 1 y Malla 2 cables
+        drawWire(left, top, right, top);
+        drawWire(left, bottom, right, bottom);
+        drawWire(left, top, left, bottom);
+        drawWire(mid, top, mid, bottom);
+        drawWire(right, top, right, bottom);
+
+        // Flujos Malla 1 (I1)
+        drawCurrentFlow(left, bottom, left, top, res.I1);
+        drawCurrentFlow(left, top, mid, top, res.I1);
+        drawCurrentFlow(mid, bottom, left, bottom, res.I1);
+
+        // Flujo Rama Central (I3 = I1 - I2 hacia abajo)
+        drawCurrentFlow(mid, top, mid, bottom, res.I3);
+
+        // Flujos Malla 2 (I2)
+        drawCurrentFlow(mid, top, right, top, res.I2);
+        drawCurrentFlow(right, top, right, bottom, res.I2);
+        drawCurrentFlow(right, bottom, mid, bottom, res.I2);
+
+        // Fuentes
+        drawBattery(left, cy, 'V₁', state.kirchhoff.V1);
+        drawBattery(mid, cy + 52, 'V₂', state.kirchhoff.V2);
+        drawBattery(right, cy, 'V₃', state.kirchhoff.V3);
+
+        // Resistores
+        drawResistor(cx - 115, top, false, 'R₁', state.kirchhoff.R1, res.I1 ** 2 * state.kirchhoff.R1);
+        drawResistor(cx - 115, bottom, false, 'R₂', state.kirchhoff.R2, res.I1 ** 2 * state.kirchhoff.R2);
+        drawResistor(mid, cy - 48, true, 'R₃', state.kirchhoff.R3, res.I3 ** 2 * state.kirchhoff.R3);
+        drawResistor(cx + 115, top, false, 'R₄', state.kirchhoff.R4, res.I2 ** 2 * state.kirchhoff.R4);
+        drawResistor(cx + 115, bottom, false, 'R₅', state.kirchhoff.R5, res.I2 ** 2 * state.kirchhoff.R5);
+
+        drawNodeDot(mid, top, 'Nodo A');
+        drawNodeDot(mid, bottom, 'Nodo B');
+
+        // Flechas de corriente reales
+        drawDirectionArrow(cx - 115, top + 20, 0, res.I1, `I₁=${res.I1.toFixed(2)}A`);
+        drawDirectionArrow(cx + 115, top + 20, 0, res.I2, `I₂=${res.I2.toFixed(2)}A`);
+        drawDirectionArrow(mid - 18, cy - 48, Math.PI / 2, res.I3, `I₃=${res.I3.toFixed(2)}A`);
+      }
+    }
+
+    function animate() {
+      if (!state.paused) {
+        state.phase += 1;
+      }
+      renderScene();
+      requestAnimationFrame(animate);
+    }
+
+    // Inicialización
+    resizeCanvas();
+    renderControls();
+    updatePhysicsAndUI();
+    animate();
+  </script>
+</body>
+</html>
